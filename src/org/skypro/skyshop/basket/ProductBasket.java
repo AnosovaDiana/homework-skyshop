@@ -12,33 +12,23 @@ public class ProductBasket {
     }
 
     public int getTotalPrice() {
-        int totalSum = 0;
-        for (List<Product> productList : products.values()) {
-            for (Product product : productList) {
-                totalSum += product.getPrice();
-            }
-        }
-        return totalSum;
+        return products.values().stream()
+                .flatMap(Collection::stream)
+                .mapToInt(Product::getPrice)
+                .sum();
     }
 
     public void printProductList() {
         if (products.isEmpty()) {
             System.out.println("Корзина пуста");
             return;
-        } else {
-            System.out.println("Содержимое корзины: ");
-            int specialCount = 0;
-            for (List<Product> productList : products.values()) {
-                for (Product product : productList) {
-                    System.out.println(product);
-                    if (product.isSpecial()) {
-                        specialCount++;
-                    }
-                }
-            }
-            System.out.println("Итого: " + getTotalPrice());
-            System.out.println("Специальных товаров: " + specialCount);
         }
+        System.out.println("Содержимое корзины: ");
+        products.values().stream()
+                .flatMap(Collection::stream)
+                .forEach(System.out::println);
+        System.out.println("Итого: " + getTotalPrice());
+        System.out.println("Специальных товаров: " + getSpecialCount());
     }
 
     public boolean hasProduct(String targetName) {
@@ -56,7 +46,14 @@ public class ProductBasket {
         }
         return removed;
     }
-        }
+
+    private int getSpecialCount() {
+        return (int) products.values().stream()
+                .flatMap(Collection::stream)
+                .filter(Product::isSpecial)
+                .count();
+    }
+}
 
 
 
